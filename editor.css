@@ -1,0 +1,50 @@
+.venue-editor .editor-title {
+  margin-right: auto;
+}
+.editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 29%);
+  gap: 18px;
+  align-items: start;
+}
+.editor-grid .panel {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.editor-grid img {
+  width: 100%;
+  max-height: 250px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.editor-grid input,
+.editor-grid textarea,
+.editor-grid label {
+  min-width: 0;
+  width: 100%;
+}
+.editor-grid input[type="file"] {
+  font-size: 12px;
+}
+.editor-geometry {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.editor-geometry input {
+  padding-inline: 6px;
+}
+.editor-grid button[aria-pressed="true"] {
+  background: #def6ed;
+  color: #064c47;
+  border-color: #147266;
+}
+.editor-grid .editor-delete {
+  color: #992c1a;
+}
+@media (max-width: 900px) {
+  .editor-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
