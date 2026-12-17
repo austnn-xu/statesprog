@@ -13,12 +13,12 @@ import {
   HelpCircle,
 } from "lucide-react";
 import "@fontsource-variable/inter/index.css";
-import "./style.css";
-import Editor from "./Editor";
-import Operate from "./Operate";
-import Volunteer from "./Volunteer";
-import Plan from "./Plan";
-import Reports from "./Reports";
+import "./styles/app.css";
+import Editor from "./components/Editor.jsx";
+import Operate from "./components/Operate.jsx";
+import Volunteer from "./components/Volunteer.jsx";
+import Plan from "./components/Plan.jsx";
+import Reports from "./components/Reports.jsx";
 function Brand() {
   return (
     <div className="brand">

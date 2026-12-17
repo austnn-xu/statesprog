@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { ArrowRightLeft, TriangleAlert, MapPinned } from "lucide-react";
-import MapView from "./MapView";
-import { coverage, when, stamp, active } from "./shared";
+import MapView from "./MapView.jsx";
+import { coverage, when, stamp, active } from "../lib/shared.js";
 export default function Operate({ event: e, send, go }) {
   const [blockId, block] = useState(""),
     [selected, select] = useState(""),

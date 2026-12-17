@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Plus, MapPin, Upload, Trash2, Eye, Pencil } from "lucide-react";
 import MapView from "./MapView.jsx";
-import "./editor.css";
+import "../styles/editor.css";
 
 function newLocation(kind, zones) {
   const station = kind === "station";

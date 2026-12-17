@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { once } from "node:events";
 import { createServer } from "../server.js";
-import { coverage } from "../shared.js";
+import { coverage } from "../src/lib/shared.js";
 
 // Synthetic event data. Each scenario has its own SQLite file and real HTTP server.
 const block = {

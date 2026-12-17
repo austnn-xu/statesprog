@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { stamp, when } from "./shared.js";
+import { stamp, when } from "../lib/shared.js";
 
 function minutes(block) {
   return (Date.parse(block.end + "Z") - Date.parse(block.start + "Z")) / 60000;

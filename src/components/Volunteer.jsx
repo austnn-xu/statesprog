@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import MapView from "./MapView";
-import { categories, when, stamp, nextStatuses } from "./shared";
+import MapView from "./MapView.jsx";
+import { categories, when, stamp, nextStatuses } from "../lib/shared.js";
 import { MapPin, MessageCircleQuestion } from "lucide-react";
 const actions = {
   arrived: "Report arrival",

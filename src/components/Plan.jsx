@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Eye, Plus, UserPlus } from "lucide-react";
-import { when, coverage } from "./shared.js";
+import { when, coverage } from "../lib/shared.js";
 
 export default function Plan({ event, send, preview }) {
   const { people, blocks, jobs, zones, assignments } = event;
