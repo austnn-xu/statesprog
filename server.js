@@ -247,9 +247,13 @@ if (import.meta.main) {
     }
     const key = readFileSync(keyFile, "utf8").trim();
     const server = createServer(path, key);
-    server.listen(Number(process.env.PORT ?? 3000), "127.0.0.1", () => {
-      console.log("Stationwise http://127.0.0.1:" + server.address().port);
-      console.log("Private organizer key:", key);
-    });
+    server.listen(
+      Number(process.env.PORT ?? 3000),
+      process.env.STATIONWISE_HOST ?? "127.0.0.1",
+      () => {
+        console.log("Stationwise http://127.0.0.1:" + server.address().port);
+        console.log("Private organizer key:", key);
+      },
+    );
   }
 }
