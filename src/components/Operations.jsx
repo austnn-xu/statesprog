@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { ArrowRightLeft, TriangleAlert, MapPinned } from "lucide-react";
 import MapView from "./MapView.jsx";
 import { coverage, when, stamp, active } from "../lib/shared.js";
-export default function Operate({ event: e, send, go }) {
+export default function Operations({ event: e, send, go }) {
   const [blockId, block] = useState(""),
     [selected, select] = useState(""),
     [move, setMove] = useState(null),
@@ -109,7 +109,7 @@ export default function Operate({ event: e, send, go }) {
                 }{" "}
                 awaiting acknowledgment
               </div>
-              <div className="tableWrap">
+              <div className="table-wrap">
                 <table>
                   <thead>
                     <tr>

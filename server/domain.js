@@ -104,7 +104,7 @@ function validateTime(value) {
 
 export function createEvent(cmd) {
   return {
-    // A create replay must select the same event even after another event is created.
+    // The client uses the request ID to select the new event after a retry.
     id: cmd.requestId,
     name: field(cmd.name, "Event name"),
     venue: field(cmd.venue, "Venue"),
@@ -159,8 +159,7 @@ function log(a, at, description) {
 function revise(a, at, description) {
   a.revision++;
   a.ackAt = null;
-  // Editing guidance must not erase self-reported arrival or unblock a volunteer.
-  // Moves are limited to 'assigned', before arrival.
+  // New guidance needs acknowledgment. The volunteer keeps their status and arrival time.
   log(a, at, description);
 }
 
@@ -210,6 +209,7 @@ function volunteer(e, actor, cmd, at) {
   if (cmd.type === "issue") {
     check(categories.includes(cmd.category), "Select an issue category.");
     const { zoneId } = get(e.jobs, a.jobId, "opportunity");
+    // Store the current job and station so later moves leave this report in place.
     e.issues.push({
       id: randomUUID(),
       assignmentId: a.id,
@@ -315,7 +315,7 @@ export function apply(e, actor, cmd) {
       const { personId, jobId } = cmd;
       get(e.people, personId, "volunteer");
       const job = get(e.jobs, jobId, "opportunity");
-      // Blocks never overlap, so equal block IDs catch every scheduling conflict.
+      // Blocks never overlap, so a volunteer can only have a conflict in this block.
       check(
         !e.assignments.some(
           (a) =>

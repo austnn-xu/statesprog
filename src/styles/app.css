@@ -222,7 +222,7 @@ nav button[aria-pressed="true"] {
   color: #125b50;
   border-color: currentColor;
 }
-.tableWrap {
+.table-wrap {
   overflow: auto;
 }
 table {
@@ -276,11 +276,11 @@ th {
     #f6f9f7;
   border: 1px solid #d4e3de;
 }
-.mapScroll {
+.map-scroll {
   overflow: auto;
   max-height: 62vh;
 }
-.mapScroll svg {
+.map-scroll svg {
   display: block;
 }
 .zoom {

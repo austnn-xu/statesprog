@@ -111,7 +111,7 @@ export default function Reports({ event }) {
         {!shifts.length ? (
           <p>No matching assignments.</p>
         ) : (
-          <div className="tableWrap">
+          <div className="table-wrap">
             <table>
               <thead>
                 <tr>
@@ -166,7 +166,7 @@ export default function Reports({ event }) {
         {!reports.length ? (
           <p>No matching issues.</p>
         ) : (
-          <div className="tableWrap">
+          <div className="table-wrap">
             <table>
               <thead>
                 <tr>

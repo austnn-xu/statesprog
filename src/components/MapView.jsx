@@ -7,9 +7,9 @@ export default function MapView({
   onChange,
   stats = {},
 }) {
-  const [zoom, setZoom] = useState(1),
-    drag = useRef(),
-    [moving, setMoving] = useState();
+  const [zoom, setZoom] = useState(1);
+  const drag = useRef();
+  const [moving, setMoving] = useState();
   function start(e, z, resize) {
     if (!onChange || e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -18,6 +18,7 @@ export default function MapView({
   function move(e) {
     if (!drag.current) return;
     const { z, resize, x, y } = drag.current;
+    // Convert screen pixels to map units so dragging works at any zoom.
     const scale = 1000 / e.currentTarget.getBoundingClientRect().width;
     const dx = Math.round((e.clientX - x) * scale),
       dy = Math.round((e.clientY - y) * scale);
@@ -38,7 +39,7 @@ export default function MapView({
   }
   return (
     <div className="map">
-      <div className="mapScroll">
+      <div className="map-scroll">
         <svg
           width={zoom * 100 + "%"}
           viewBox="0 0 1000 600"

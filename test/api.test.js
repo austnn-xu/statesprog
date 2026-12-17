@@ -265,16 +265,14 @@ test("AC3: concurrent moves, lost-response retries, targeted revisions and stale
   await request(ack, auth);
   assert.deepEqual(await read(), confirmed);
   const unchanged = await read(other);
-  const moves = confirmed.jobs
-    .slice(1)
-    .map((job) =>
-      command({
-        type: "move",
-        ...reference(a),
-        version: confirmed.version,
-        jobId: job.id,
-      }),
-    );
+  const moves = confirmed.jobs.slice(1).map((job) =>
+    command({
+      type: "move",
+      ...reference(a),
+      version: confirmed.version,
+      jobId: job.id,
+    }),
+  );
   const results = await Promise.all(
     moves.map((body) => request(body, undefined, null)),
   );

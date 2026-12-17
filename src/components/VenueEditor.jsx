@@ -38,7 +38,7 @@ function newLocation(kind, zones) {
   return zone;
 }
 
-// Re-encode a small display image, dropping metadata such as GPS tags.
+// Export the canvas so the saved photo contains resized pixels without the source metadata.
 async function photograph(file) {
   if (
     file.size > 8 * 1024 * 1024 ||
@@ -59,7 +59,7 @@ async function photograph(file) {
   return data;
 }
 
-export default function Editor({ event, send }) {
+export default function VenueEditor({ event, send }) {
   const [local, setLocal] = useState(null);
   const [selection, select] = useState(null);
   const [preview, setPreview] = useState(false);

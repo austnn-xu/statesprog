@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Eye, Plus, UserPlus } from "lucide-react";
 import { when, coverage } from "../lib/shared.js";
 
-export default function Plan({ event, send, preview }) {
+export default function Schedule({ event, send, preview }) {
   const { people, blocks, jobs, zones, assignments } = event;
   const [blockId, setBlock] = useState("");
   const [jobId, setJob] = useState("");
@@ -16,7 +16,6 @@ export default function Plan({ event, send, preview }) {
   const blockFor = (job) => blocks.find((b) => b.id === job.blockId);
   const jobName = (job) =>
     job.role + " · " + zones.find((z) => z.id === job.zoneId).name;
-  const blockName = when;
   const jobFor = (a) => jobs.find((j) => j.id === a.jobId);
   const eligible = people.filter(
     (p) =>
@@ -47,7 +46,7 @@ export default function Plan({ event, send, preview }) {
             overnight shifts, choose the next day as the end date.
           </p>
           {blocks.map((b) => (
-            <div key={b.id}>{blockName(b)}</div>
+            <div key={b.id}>{when(b)}</div>
           ))}
           <form className="stack" onSubmit={submit("block")}>
             <label>
@@ -85,7 +84,7 @@ export default function Plan({ event, send, preview }) {
                 >
                   {blocks.map((b) => (
                     <option key={b.id} value={b.id}>
-                      {blockName(b)}
+                      {when(b)}
                     </option>
                   ))}
                 </select>
@@ -196,7 +195,7 @@ export default function Plan({ event, send, preview }) {
                 >
                   {jobs.map((j) => (
                     <option value={j.id} key={j.id}>
-                      {jobName(j)} · {blockName(blockFor(j))}
+                      {jobName(j)} · {when(blockFor(j))}
                     </option>
                   ))}
                 </select>
@@ -232,7 +231,7 @@ export default function Plan({ event, send, preview }) {
         {!assignments.length ? (
           <p>No assignments yet.</p>
         ) : (
-          <div className="tableWrap">
+          <div className="table-wrap">
             <table>
               <thead>
                 <tr>
@@ -251,7 +250,7 @@ export default function Plan({ event, send, preview }) {
                     <tr key={a.id}>
                       <td>{name}</td>
                       <td>{jobName(job)}</td>
-                      <td>{blockName(blockFor(job))}</td>
+                      <td>{when(blockFor(job))}</td>
                       <td>{a.status}</td>
                       <td>
                         {!["unavailable", "canceled", "completed"].includes(

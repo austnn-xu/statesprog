@@ -73,7 +73,7 @@ async function readCommand(req) {
   return cmd;
 }
 
-// Decode before holding SQLite's write lock. Never serve uploaded bytes as HTML.
+// Decode photos before taking SQLite's write lock so image work does not block other writes.
 async function validatePhotos(cmd) {
   if (cmd.type !== "draft" || !Array.isArray(cmd.zones)) return;
   if (cmd.zones.length > 24) reject("Use up to 24 locations.");
@@ -107,6 +107,7 @@ function commit(db, { actor, eventId }, cmd) {
     const receipt = db
       .prepare("SELECT digest FROM receipts WHERE actor=? AND requestId=?")
       .get(actor, cmd.requestId);
+    // Check the receipt first so a committed retry can use the original event version.
     if (receipt) {
       if (receipt.digest !== digest)
         reject("This request ID was already used for another change.", 409);

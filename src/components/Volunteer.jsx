@@ -15,17 +15,19 @@ function Destination({ event: e, a, send }) {
   const [location, select] = useState(z.id);
   const place = e.zones.find((x) => x.id === location) || z;
   const ref = { assignmentId: a.id, revision: a.revision };
-  const open = nextStatuses(a).length > 0;
+  const availableStatuses = nextStatuses(a);
+  const open = availableStatuses.length > 0;
+  const needsAcknowledgment = open && !a.ackAt && a.revision > 1;
+  const update = needsAcknowledgment
+    ? a.history.find((entry) => entry.revision === a.revision)
+    : null;
   return (
     <section className="panel stack">
       <b className="muted">{when(e.blocks.find((b) => b.id === j.blockId))}</b>
-      {open && !a.ackAt && a.revision > 1 && (
+      {needsAcknowledgment && (
         <div className="notice">
-          <b>
-            Assignment updated ·{" "}
-            {stamp(a.history.find((h) => h.revision === a.revision).at)}
-          </b>
-          <p>{a.history.find((h) => h.revision === a.revision).description}</p>
+          <b>Assignment updated · {stamp(update.at)}</b>
+          <p>{update.description}</p>
         </div>
       )}
       <h2>
@@ -78,7 +80,7 @@ function Destination({ event: e, a, send }) {
               Acknowledge assignment
             </button>
           )}
-          {nextStatuses(a).map((status) => (
+          {availableStatuses.map((status) => (
             <button
               key={status}
               onClick={() => {
@@ -166,6 +168,7 @@ export default function Volunteer({ event: e, actor, send }) {
     <div className="narrow stack">
       <h2>{e.people.find((p) => p.id === actor).name} · My shifts</h2>
       {!list.length && <p>No shifts yet. Check with your organizer.</p>}
+      {/* A new revision resets the map selection to the assigned station. */}
       {list.map((a) => (
         <Destination key={a.id + a.revision} event={e} a={a} send={send} />
       ))}

@@ -14,10 +14,10 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/inter/index.css";
 import "./styles/app.css";
-import Editor from "./components/Editor.jsx";
-import Operate from "./components/Operate.jsx";
+import VenueEditor from "./components/VenueEditor.jsx";
+import Operations from "./components/Operations.jsx";
 import Volunteer from "./components/Volunteer.jsx";
-import Plan from "./components/Plan.jsx";
+import Schedule from "./components/Schedule.jsx";
 import Reports from "./components/Reports.jsx";
 function Brand() {
   return (
@@ -27,7 +27,7 @@ function Brand() {
   );
 }
 function Login({ login }) {
-  const [vol, role] = useState(false);
+  const [isVolunteer, setIsVolunteer] = useState(false);
   return (
     <main className="login">
       <section className="art">
@@ -52,7 +52,8 @@ function Login({ login }) {
             ev.preventDefault();
             const f = ev.target.elements;
             login(
-              (vol ? f.person.value.trim() + "." : "") + f.secret.value.trim(),
+              (isVolunteer ? f.person.value.trim() + "." : "") +
+                f.secret.value.trim(),
             );
           }}
         >
@@ -65,14 +66,14 @@ function Login({ login }) {
               <button
                 type="button"
                 key={x}
-                aria-pressed={vol === !!i}
-                onClick={() => role(!!i)}
+                aria-pressed={isVolunteer === (i === 1)}
+                onClick={() => setIsVolunteer(i === 1)}
               >
                 {x}
               </button>
             ))}
           </div>
-          {vol && (
+          {isVolunteer && (
             <label>
               Volunteer ID
               <input name="person" autoComplete="username" required />
@@ -81,7 +82,7 @@ function Login({ login }) {
           <label>
             Access key
             <input
-              key={String(vol)}
+              key={String(isVolunteer)}
               name="secret"
               type="password"
               autoComplete="current-password"
@@ -94,7 +95,7 @@ function Login({ login }) {
           </button>
           <small>
             <KeyRound size={15} />{" "}
-            {vol
+            {isVolunteer
               ? "Ask your organizer for your ID and private key."
               : "Your organizer key appears in the terminal when the local server starts."}
           </small>
@@ -110,41 +111,43 @@ const tabs = {
   Reports: ChartNoAxesCombined,
 };
 function App() {
-  const [token, setToken] = useState(sessionStorage.access || ""),
-    [data, set] = useState(),
-    [id, choose] = useState(""),
-    [page, go] = useState("Operations"),
-    [preview, show] = useState(""),
-    [error, warn] = useState(""),
-    [offline, stale] = useState(false),
-    [pending, retry] = useState(),
-    [last, sync] = useState("");
-  const serial = useRef(0),
-    busy = useRef(false),
-    reading = useRef(false),
-    waiting = useRef(null);
-  const event = data?.events.find((e) => e.id === id) || data?.events.at(-1);
+  const [token, setToken] = useState(sessionStorage.access || "");
+  const [data, setData] = useState();
+  const [eventId, selectEvent] = useState("");
+  const [page, go] = useState("Operations");
+  const [preview, setPreview] = useState("");
+  const [error, setError] = useState("");
+  const [offline, setOffline] = useState(false);
+  const [pending, setPending] = useState();
+  const [lastSync, setLastSync] = useState("");
+  const requestSequence = useRef(0);
+  const writing = useRef(false);
+  const polling = useRef(false);
+  const finishPendingChange = useRef(null);
+  const event =
+    data?.events.find((e) => e.id === eventId) || data?.events.at(-1);
   function logout() {
-    serial.current++;
-    busy.current = false;
-    reading.current = false;
-    waiting.current?.(false);
-    waiting.current = null;
+    requestSequence.current++;
+    writing.current = false;
+    polling.current = false;
+    finishPendingChange.current?.(false);
+    finishPendingChange.current = null;
     sessionStorage.removeItem("access");
     setToken("");
-    set(null);
-    choose("");
-    show("");
+    setData(null);
+    selectEvent("");
+    setPreview("");
     go("Operations");
-    retry(null);
-    stale(false);
-    warn("");
+    setPending(null);
+    setOffline(false);
+    setError("");
   }
   async function load(key, body) {
-    if (busy.current || (!body && reading.current)) return false;
-    reading.current = !body;
-    const seq = ++serial.current;
-    if (body) busy.current = true;
+    // Skip overlapping polls. A write can supersede an older poll.
+    if (writing.current || (!body && polling.current)) return false;
+    polling.current = !body;
+    const seq = ++requestSequence.current;
+    if (body) writing.current = true;
     try {
       const res = await fetch("/api", {
         method: body ? "POST" : "GET",
@@ -156,52 +159,53 @@ function App() {
         signal: AbortSignal.timeout(10000),
       });
       const result = await res.json();
-      if (seq !== serial.current) return false;
+      if (seq !== requestSequence.current) return false;
       if (!res.ok) {
         if (res.status === 401) logout();
-        if (res.status === 409) stale(true);
-        warn(result.error);
+        if (res.status === 409) setOffline(true);
+        setError(result.error);
         if (body) {
-          retry(null);
-          waiting.current?.(false);
-          waiting.current = null;
+          setPending(null);
+          finishPendingChange.current?.(false);
+          finishPendingChange.current = null;
         }
         return false;
       }
       sessionStorage.access = key;
       setToken(key);
-      set(result);
-      sync(new Date().toLocaleTimeString());
-      stale(false);
-      choose((prev) => prev || result.events.at(-1)?.id || "");
+      setData(result);
+      setLastSync(new Date().toLocaleTimeString());
+      setOffline(false);
+      selectEvent((prev) => prev || result.events.at(-1)?.id || "");
       if (body) {
-        warn("");
-        retry(null);
-        waiting.current?.(true);
-        waiting.current = null;
+        setError("");
+        setPending(null);
+        finishPendingChange.current?.(true);
+        finishPendingChange.current = null;
       }
-      if (body && JSON.parse(body).type === "create") {
-        choose(JSON.parse(body).requestId);
+      const command = body && JSON.parse(body);
+      if (command?.type === "create") {
+        selectEvent(command.requestId);
         go("Venue");
       }
       return true;
     } catch {
-      if (seq === serial.current) {
-        stale(true);
+      if (seq === requestSequence.current) {
+        setOffline(true);
         if (body) {
-          retry(body);
-          // Keep the original form's completion handler attached to this exact request.
-          if (!waiting.current)
+          setPending(body);
+          // Keep the form handler so a successful retry can finish the original submission.
+          if (!finishPendingChange.current)
             return new Promise((resolve) => {
-              waiting.current = resolve;
+              finishPendingChange.current = resolve;
             });
         }
       }
       return false;
     } finally {
-      if (seq === serial.current) {
-        busy.current = false;
-        reading.current = false;
+      if (seq === requestSequence.current) {
+        writing.current = false;
+        polling.current = false;
       }
     }
   }
@@ -213,7 +217,7 @@ function App() {
   }, [token, !!data]);
   function send(cmd) {
     if (pending) {
-      warn("Retry the pending change first.");
+      setError("Retry the pending change first.");
       return Promise.resolve(false);
     }
     return load(
@@ -238,14 +242,14 @@ function App() {
           {token && (
             <button
               onClick={() => {
-                warn("");
+                setError("");
                 load(token, pending);
               }}
             >
               {pending ? "Retry change" : "Refresh"}
             </button>
           )}
-          {error && <button onClick={() => warn("")}>Dismiss</button>}
+          {error && <button onClick={() => setError("")}>Dismiss</button>}
         </div>
       )}
       {!data ? (
@@ -256,7 +260,7 @@ function App() {
             <div className="wrap row spread">
               <Brand />
               <div className="row">
-                <small>{offline ? "Stale" : "Synced " + last}</small>
+                <small>{offline ? "Stale" : "Synced " + lastSync}</small>
                 <button onClick={logout}>
                   <LogOut /> Sign out
                 </button>
@@ -273,9 +277,9 @@ function App() {
                       className="event"
                       value={event.id}
                       onChange={(ev) => {
-                        choose(ev.target.value);
+                        selectEvent(ev.target.value);
                         go("Operations");
-                        show("");
+                        setPreview("");
                       }}
                     >
                       {data.events.map((e) => (
@@ -288,13 +292,13 @@ function App() {
                   <button
                     onClick={() => {
                       go("New");
-                      show("");
+                      setPreview("");
                     }}
                   >
                     <Plus /> New event
                   </button>
                 </div>
-                <details className="help">
+                <details>
                   <summary>
                     <HelpCircle size={16} /> Quick guide
                   </summary>
@@ -326,7 +330,7 @@ function App() {
                     aria-pressed={page === name && !preview}
                     onClick={() => {
                       go(name);
-                      show("");
+                      setPreview("");
                     }}
                   >
                     <Icon />
@@ -339,7 +343,7 @@ function App() {
               {!admin || preview ? (
                 <>
                   {preview && (
-                    <button onClick={() => show("")}>
+                    <button onClick={() => setPreview("")}>
                       Close volunteer preview
                     </button>
                   )}
@@ -378,11 +382,11 @@ function App() {
                   </button>
                 </form>
               ) : page === "Operations" ? (
-                <Operate event={event} send={send} go={go} />
+                <Operations event={event} send={send} go={go} />
               ) : page === "Schedule" ? (
-                <Plan event={event} send={send} preview={show} />
+                <Schedule event={event} send={send} preview={setPreview} />
               ) : page === "Venue" ? (
-                <Editor event={event} send={send} />
+                <VenueEditor event={event} send={send} />
               ) : (
                 <Reports event={event} />
               )}

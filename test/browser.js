@@ -199,13 +199,11 @@ async function design(browser) {
   await page.mouse.up();
   const left = await page.getByLabel("Left", { exact: true }).inputValue();
   assert.ok(Number(left) > 35);
-  await page
-    .getByLabel("Reference photo")
-    .setInputFiles({
-      name: "station.png",
-      mimeType: "image/png",
-      buffer: await page.locator(".map").screenshot(),
-    });
+  await page.getByLabel("Reference photo").setInputFiles({
+    name: "station.png",
+    mimeType: "image/png",
+    buffer: await page.locator(".map").screenshot(),
+  });
   await page
     .getByLabel("Photo description")
     .fill("Station layout at the entrance");
