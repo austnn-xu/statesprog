@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { categories, nextStatuses } from "./src/lib/shared.js";
+import { categories, nextStatuses } from "../src/lib/shared.js";
 
 function check(ok, message, status = 400) {
   if (!ok) throw Object.assign(new Error(message), { status });

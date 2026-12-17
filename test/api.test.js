@@ -6,7 +6,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { once } from "node:events";
-import { createServer } from "../server.js";
+import { createServer } from "../server/index.js";
 import { coverage } from "../src/lib/shared.js";
 
 // Synthetic event data. Each scenario has its own SQLite file and real HTTP server.

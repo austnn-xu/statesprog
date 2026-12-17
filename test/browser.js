@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { createServer } from "../server.js";
+import { createServer } from "../server/index.js";
 
 const key = randomUUID();
 const server = createServer(":memory:", key);

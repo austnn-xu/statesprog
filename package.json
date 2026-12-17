@@ -14,10 +14,10 @@
   "type": "module",
   "name": "stationwise",
   "scripts": {
-    "start": "node server.js",
+    "start": "node server/index.js",
     "build": "vite build",
     "test": "node --test test/api.test.js",
-    "backup": "node server.js --backup",
+    "backup": "node server/index.js --backup",
     "e2e": "npm run build && node test/browser.js"
   },
   "engines": {

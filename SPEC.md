@@ -13,5 +13,5 @@ Most fragile invariant: two organizers acting on one preview must never cause tw
 
 ## Checkpoints
 1. Empty main. The first API check failed on missing server.js. The proposed acceptance tests above define local scope.
-2. The persisted private destination passed. A regression test caught publication clearing a blocked assignment. domain.js now changes only its revision and acknowledgment, preserving the arrival record.
+2. The persisted private destination passed. A regression test caught publication clearing a blocked assignment. server/domain.js now changes only its revision and acknowledgment, preserving the arrival record.
 3. Independent review led to pinned event selection, serialized reads, stable status choices and keeping form completion attached to a retry. Clean npm ci, npm test (9/9) and npm run e2e passed. The final browser run measured 103 ms from starting move confirmation to seeing new directions in the second session. This single observation depends on the poll phase. Future checks should include real devices and first-time users. Competition permission and hosting remain open.

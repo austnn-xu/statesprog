@@ -188,7 +188,7 @@ async function asset(req, res) {
     !types[extname(file)]
   )
     reject("Not found.", 404);
-  const data = await readFile(new URL("./dist" + file, import.meta.url)).catch(
+  const data = await readFile(new URL("../dist" + file, import.meta.url)).catch(
     () => reject("Not found.", 404),
   );
   res.setHeader("Content-Type", types[extname(file)]);
