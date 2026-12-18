@@ -211,6 +211,7 @@ nav {
 }
 nav button,
 nav button[aria-pressed="true"] {
+  transition: none;
   background: transparent;
   border: none;
   border-radius: 0;
@@ -424,4 +425,261 @@ th {
   h1 {
     font-size: 24px;
   }
+}
+
+:root {
+  --pine: #103e39;
+  --action: #106253;
+  --mint: #ddf5eb;
+  --rule: #d6e2de;
+  --quick: 140ms;
+}
+button {
+  transition:
+    background-color var(--quick),
+    border-color var(--quick);
+}
+button:active:not(:disabled) {
+  box-shadow: inset 0 0 0 2px #103e3933;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --quick: 0ms;
+  }
+}
+header {
+  padding: 10px 0;
+  background: var(--pine);
+}
+header small {
+  font-variant-numeric: tabular-nums;
+}
+header button,
+.event-bar button {
+  min-height: 38px;
+  padding: 8px 12px;
+}
+main.wrap {
+  padding-top: 16px;
+  gap: 16px;
+}
+.event-bar + nav {
+  margin-top: -10px;
+}
+.event-bar .row {
+  flex: 1;
+}
+.event {
+  font-size: 20px;
+  max-width: min(60vw, 600px);
+}
+.map-scroll svg {
+  min-height: 0;
+}
+.map-scroll g:hover > rect:first-of-type {
+  stroke-width: 4;
+}
+.map-scroll g:focus-visible {
+  outline-offset: -3px;
+}
+@media (max-width: 720px) {
+  .event-bar {
+    gap: 0;
+  }
+  .event-bar .row {
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+  .event-bar button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .event {
+    font-size: 17px;
+    width: 58%;
+    padding-block: 6px;
+  }
+  .help summary {
+    font-size: 12px;
+    padding: 5px 0;
+  }
+  nav {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  nav button {
+    flex-direction: column;
+    font-size: 12px;
+    gap: 4px;
+    padding: 6px 0;
+  }
+}
+@media (max-width: 720px) {
+  header .wrap {
+    flex-wrap: nowrap;
+  }
+  header .wrap > .row {
+    flex-direction: column-reverse;
+    gap: 1px;
+    align-items: end;
+  }
+  header button {
+    min-height: 40px;
+    padding: 5px 10px;
+  }
+  header .brand {
+    flex-wrap: nowrap;
+  }
+  header {
+    padding: 5px 0;
+  }
+}
+.event-heading {
+  font-size: 16px;
+  font-weight: 550;
+  color: #48645f;
+}
+.shift,
+.shift fieldset {
+  gap: 12px;
+}
+.shift-time {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #496461;
+}
+.shift-time svg {
+  flex: none;
+}
+.shift-title {
+  display: grid;
+  gap: 7px;
+}
+.shift-title h2 {
+  font-size: 26px;
+}
+.shift-title h2 svg {
+  color: var(--action);
+}
+.shift .badge {
+  font-weight: 650;
+  text-transform: capitalize;
+  color: #115748;
+}
+.shift [data-status="assigned"] {
+  background: #e4efff;
+  color: #194e88;
+}
+.shift :is([data-status="blocked"], [data-status="unavailable"]) {
+  background: #ffeddc;
+  color: #883b12;
+}
+.directions {
+  padding: 14px;
+  border-radius: 12px;
+  background: #eff7f4;
+  display: grid;
+  gap: 4px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.find {
+  margin-top: 8px;
+  border-color: #97bdb2;
+}
+.shift details {
+  border-top: 1px solid var(--rule);
+}
+.shift summary {
+  min-height: 44px;
+}
+.shift img {
+  display: block;
+  width: 100%;
+  height: 168px;
+  object-fit: contain;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.guide {
+  width: min(96%, 620px);
+  max-width: 100%;
+  max-height: 92dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  color: inherit;
+  overscroll-behavior: contain;
+}
+.guide::backdrop {
+  background: #07282499;
+}
+.guide-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: white;
+  border-bottom: 1px solid var(--rule);
+  padding: 12px 16px;
+}
+.guide-head h2 {
+  font-size: 20px;
+}
+.guide-body {
+  padding: 14px 16px;
+  gap: 12px;
+}
+.assigned {
+  background: var(--pine);
+  color: white;
+  border: none;
+}
+.assigned:hover {
+  background: var(--action);
+}
+.guide .zoom button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.place {
+  border-left: 3px solid var(--action);
+  padding-left: 12px;
+}
+.place p {
+  margin-top: 4px;
+}
+.place figure {
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+.places button {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 20px;
+  width: 100%;
+  text-align: left;
+  margin-top: 6px;
+  scroll-margin-top: 90px;
+}
+@media (max-width: 600px) {
+  .guide {
+    margin: auto auto 0;
+    width: 100%;
+    border-radius: 18px 18px 0 0;
+  }
+  .guide-head button {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+}
+.map-scroll {
+  aspect-ratio: 5/3;
+}
+.guide {
+  height: 92dvh;
+  max-height: min(92dvh, 860px);
+}
+.guide :focus-visible {
+  scroll-margin-top: 90px;
 }

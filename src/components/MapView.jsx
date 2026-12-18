@@ -1,22 +1,44 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useLayoutEffect } from "react";
 import { Minus, Plus, Maximize } from "lucide-react";
 export default function MapView({
   zones,
   selected,
   onSelect,
   onChange,
+  onClear,
   stats = {},
 }) {
   const [zoom, setZoom] = useState(1);
   const drag = useRef();
   const [moving, setMoving] = useState();
+  const viewport = useRef(null);
+  const [width, setWidth] = useState(1000);
+  useLayoutEffect(() => {
+    const observer = new ResizeObserver(([entry]) =>
+      setWidth(entry.contentRect.width),
+    );
+    observer.observe(viewport.current);
+    return () => observer.disconnect();
+  }, []);
+  useLayoutEffect(() => {
+    const el = viewport.current;
+    const item = el.querySelector("[aria-pressed=true]");
+    if (!item || !width || drag.current) return;
+    const frame = el.getBoundingClientRect(),
+      box = item.getBoundingClientRect();
+    el.scrollLeft += box.left - frame.left + (box.width - frame.width) / 2;
+    el.scrollTop += box.top - frame.top + (box.height - frame.height) / 2;
+  }, [selected, zoom, width]);
   function start(e, z, resize) {
-    if (!onChange || e.button !== 0) return;
+    if (!onChange || e.button !== 0 || !e.isPrimary) return;
+    const group = e.currentTarget.closest("g");
+    group.focus({ preventScroll: true });
+    onSelect(z.id, group);
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { z, resize, x: e.clientX, y: e.clientY };
   }
   function move(e) {
-    if (!drag.current) return;
+    if (!drag.current || !e.isPrimary) return;
     const { z, resize, x, y } = drag.current;
     // Convert screen pixels to map units so dragging works at any zoom.
     const scale = 1000 / e.currentTarget.getBoundingClientRect().width;
@@ -39,18 +61,34 @@ export default function MapView({
   }
   return (
     <div className="map">
-      <div className="map-scroll">
+      <div className="map-scroll" ref={viewport}>
         <svg
           width={zoom * 100 + "%"}
           viewBox="0 0 1000 600"
           aria-label="Venue plan"
+          onPointerDown={(e) => {
+            if (e.target === e.currentTarget) onClear?.();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && drag.current) {
+              e.preventDefault();
+              drag.current = null;
+              setMoving(null);
+            }
+          }}
           onPointerMove={move}
           onPointerCancel={() => {
             drag.current = null;
             setMoving(null);
           }}
-          onPointerUp={() => {
-            if (moving) onChange(moving);
+          onPointerUp={(e) => {
+            if (!e.isPrimary) return;
+            if (
+              moving &&
+              drag.current &&
+              ["x", "y", "w", "h"].some((k) => moving[k] !== drag.current.z[k])
+            )
+              onChange?.(moving);
             drag.current = null;
             setMoving(null);
           }}
@@ -60,23 +98,54 @@ export default function MapView({
               s = stats[z.id],
               pin = z.kind === "landmark",
               chosen = z.id === selected;
+            const font = s
+              ? 18
+              : Math.min(
+                  pin ? 26 : Math.min(36, z.h / 2),
+                  Math.max(21, 13000 / (width * zoom)),
+                );
+            // Keep labels within the station or the gap between adjacent pins.
+            const labelWidth = pin
+              ? Math.min(
+                  240,
+                  ...zones
+                    .filter(
+                      (other) =>
+                        other.kind === "landmark" &&
+                        other.id !== z.id &&
+                        Math.abs(other.y - z.y) < 40,
+                    )
+                    .map((other) => Math.max(24, Math.abs(other.x - z.x) - 10)),
+                )
+              : Math.max(1, z.w - 16);
+            const limit = Math.max(2, Math.floor(labelWidth / (font * 0.61)));
+            const chars = Array.from(z.name);
+            const label =
+              chars.length > limit
+                ? chars.slice(0, limit - 1).join("") + "…"
+                : z.name;
+            const half = Math.min(
+              labelWidth / 2,
+              Array.from(label).length * font * 0.31,
+            );
             const color = chosen ? "#145b50" : s?.short ? "#984314" : "#236a5e";
             return (
               <g
                 key={z.id}
                 transform={"translate(" + z.x + " " + z.y + ")"}
                 role="button"
+                aria-pressed={chosen}
                 tabIndex={0}
                 aria-label={z.name + " " + (s?.label || "")}
                 style={{
                   cursor: onChange ? "move" : "pointer",
                   touchAction: onChange ? "none" : "auto",
                 }}
-                onClick={() => onSelect(z.id)}
+                onClick={(e) => onSelect(z.id, e.currentTarget)}
                 onKeyDown={(e) => {
                   if (["Enter", " "].includes(e.key)) {
                     e.preventDefault();
-                    onSelect(z.id);
+                    onSelect(z.id, e.currentTarget);
                   }
                 }}
                 onPointerDown={(e) => start(e, z, false)}
@@ -109,22 +178,24 @@ export default function MapView({
                 <text
                   x={
                     pin
-                      ? Math.min(
-                          1000 - z.x - z.name.length * 5,
-                          Math.max(z.name.length * 5 - z.x, 20),
-                        )
+                      ? Math.min(1000 - z.x - half, Math.max(half - z.x, 20))
                       : z.w / 2
                   }
-                  y={pin ? (z.y > 530 ? -10 : 63) : z.h / 2 + (s ? -4 : 6)}
-                  fontSize="18"
+                  y={
+                    pin
+                      ? z.y > 530
+                        ? -10
+                        : 63
+                      : z.h / 2 + (s ? -4 : font * 0.34)
+                  }
+                  fontSize={font}
                   fontWeight="700"
                   textAnchor="middle"
                   fill={chosen && !pin ? "white" : color}
-                  {...(!pin && z.name.length * 10 > z.w - 16
-                    ? { textLength: z.w - 16, lengthAdjust: "spacingAndGlyphs" }
-                    : {})}
+                  textLength={chars.length > limit ? half * 2 : undefined}
+                  lengthAdjust="spacingAndGlyphs"
                 >
-                  {z.name}
+                  {label}
                 </text>
                 {s && (
                   <text
@@ -137,7 +208,7 @@ export default function MapView({
                     {s.label}
                   </text>
                 )}
-                {onChange && !pin && (
+                {onChange && chosen && !pin && (
                   <rect
                     x={z.w - 16}
                     y={z.h - 16}

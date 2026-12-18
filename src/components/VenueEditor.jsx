@@ -1,5 +1,16 @@
-import React, { useState } from "react";
-import { Plus, MapPin, Upload, Trash2, Eye, Pencil } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import {
+  Plus,
+  MapPin,
+  Upload,
+  Trash2,
+  Eye,
+  Pencil,
+  Undo2,
+  Square,
+  MousePointer2,
+  Layers,
+} from "lucide-react";
 import MapView from "./MapView.jsx";
 import "../styles/editor.css";
 
@@ -59,16 +70,43 @@ async function photograph(file) {
   return data;
 }
 
-export default function VenueEditor({ event, send }) {
+export default function VenueEditor({ event, send, dirty }) {
   const [local, setLocal] = useState(null);
-  const [selection, select] = useState(null);
+  const [selection, select] = useState(event.draft[0]?.id);
+  const [history, remember] = useState([]);
+  const field = useRef(null);
+  const source = useRef(null);
+  const list = useRef(null);
+  useEffect(() => {
+    const item = list.current.querySelector("[aria-pressed=true]");
+    if (!item) return;
+    const box = item.getBoundingClientRect(),
+      frame = list.current.getBoundingClientRect();
+    if (box.left < frame.left || box.right > frame.right)
+      list.current.scrollLeft += box.left - frame.left - 8;
+    if (box.top < frame.top || box.bottom > frame.bottom)
+      list.current.scrollTop += box.top - frame.top - 8;
+  }, [selection]);
+  useEffect(() => {
+    dirty.current = !!local;
+    if (!local) return;
+    function warn(e) {
+      e.preventDefault();
+      e.returnValue = true;
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      dirty.current = false;
+      window.removeEventListener("beforeunload", warn);
+    };
+  }, [!!local, dirty]);
   const [preview, setPreview] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const saved = JSON.stringify(event.draft);
   const zones = local?.zones ?? event.draft;
   const conflict = local && local.original !== saved;
-  const current = zones.find((z) => z.id === selection) ?? zones[0];
+  const current = zones.find((z) => z.id === selection);
   const referenced = event.jobs.some((j) => j.zoneId === current?.id);
   const station = current?.kind === "station";
   const incomplete = zones.filter(
@@ -76,7 +114,44 @@ export default function VenueEditor({ event, send }) {
   );
   const warnings = zones.filter((z) => !z.photo || !z.access.trim());
   const published = !local && JSON.stringify(event.zones) === saved;
+  function pick(id, element) {
+    select(id);
+    source.current = element;
+  }
+  function restore({ local, selection }) {
+    setLocal(local);
+    select(selection);
+    setError("");
+  }
+  function undo() {
+    if (!history.length || busy || preview) return;
+    restore(history.at(-1));
+    remember(history.slice(0, -1));
+  }
+  function keydown(e) {
+    if (busy || e.defaultPrevented) return;
+    if (e.key === "Escape") {
+      if (field.current) {
+        restore(field.current);
+        remember(field.current.history);
+        e.target.blur();
+        source.current?.focus();
+      } else if (preview) setPreview(false);
+      else select(null);
+    } else if (
+      (e.ctrlKey || e.metaKey) &&
+      e.key === "z" &&
+      !e.target.matches("input,textarea")
+    ) {
+      e.preventDefault();
+      undo();
+    }
+  }
   function edit(next) {
+    if (!field.current?.changed) {
+      remember([...history.slice(-19), { local, selection }]);
+      if (field.current) field.current.changed = true;
+    }
     setError("");
     setLocal({ original: local?.original ?? saved, zones: next });
   }
@@ -89,11 +164,15 @@ export default function VenueEditor({ event, send }) {
     const z = newLocation(kind, zones);
     edit([...zones, z]);
     select(z.id);
+    source.current = document.activeElement;
     setPreview(false);
   }
   async function save() {
     setBusy(true);
-    if (await send({ type: "draft", zones })) setLocal(null);
+    if (await send({ type: "draft", zones })) {
+      setLocal(null);
+      remember([]);
+    }
     setBusy(false);
   }
   async function publish() {
@@ -120,34 +199,36 @@ export default function VenueEditor({ event, send }) {
   }
 
   return (
-    <div className="stack venue-editor">
+    <div className="stack venue-editor" onKeyDown={keydown}>
       <div className="row">
         <div className="editor-title">
           <h2>{event.venue}</h2>
-          <small className="muted">
-            {local
-              ? "Unsaved changes"
-              : published && event.revision
-                ? "Published map"
-                : "Private draft"}{" "}
-            · Version {event.revision}
+          <small className="map-state" role="status">
+            {busy ? (
+              "Working…"
+            ) : (
+              <>
+                {local
+                  ? "Unsaved changes"
+                  : published && event.revision
+                    ? "Published map"
+                    : "Private draft"}{" "}
+                · Version {event.revision}
+              </>
+            )}
           </small>
         </div>
-        {!preview && (
-          <>
-            <button disabled={busy} onClick={() => add("station")}>
-              <Plus size={16} /> Add station
-            </button>
-            <button disabled={busy} onClick={() => add("landmark")}>
-              <MapPin size={16} /> Add landmark
-            </button>
-            <button disabled={!local || busy || conflict} onClick={save}>
-              Save draft
-            </button>
-          </>
+        {(!preview || local) && (
+          <button
+            className={local ? "primary" : ""}
+            disabled={!local || busy || conflict}
+            onClick={save}
+          >
+            Save draft
+          </button>
         )}
         <button
-          className="primary"
+          className={!local && !preview ? "primary" : ""}
           disabled={busy || !zones.length}
           onClick={() => setPreview(!preview)}
         >
@@ -162,11 +243,16 @@ export default function VenueEditor({ event, send }) {
           )}
         </button>
       </div>
-      {conflict && (
+      {conflict && !busy && (
         <div role="alert">
           Another session changed this draft. Copy any changes you need before
           reloading.{" "}
-          <button onClick={() => setLocal(null)}>
+          <button
+            onClick={() => {
+              setLocal(null);
+              remember([]);
+            }}
+          >
             Discard edits and reload
           </button>
         </div>
@@ -191,9 +277,7 @@ export default function VenueEditor({ event, send }) {
             </div>
           )}
           {local ? (
-            <span>
-              Return to editing and save your draft before publishing.
-            </span>
+            <span>Save your draft before publishing.</span>
           ) : published ? (
             <span>This map is already published.</span>
           ) : (
@@ -212,7 +296,51 @@ export default function VenueEditor({ event, send }) {
         </section>
       )}
       <div className="editor-grid">
-        <section className="panel stack">
+        <section className="panel locations">
+          <h3>
+            <Layers size={17} /> Locations <small>{zones.length}</small>
+          </h3>
+          <div className="row" ref={list} role="group" aria-label="Locations">
+            {!zones.length && <small>No locations yet</small>}
+            {zones.map((z) => (
+              <button
+                key={z.id}
+                aria-pressed={current === z}
+                onClick={(e) => pick(z.id, e.currentTarget)}
+              >
+                {z.kind === "station" ? (
+                  <Square size={16} />
+                ) : (
+                  <MapPin size={16} />
+                )}
+                <span>{z.name || "Unnamed location"}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+        <section className="panel canvas">
+          <div className="tools row">
+            {!preview ? (
+              <>
+                <button disabled={busy} onClick={() => add("station")}>
+                  <Plus /> Add station
+                </button>
+                <button disabled={busy} onClick={() => add("landmark")}>
+                  <MapPin /> Add landmark
+                </button>
+                <button
+                  aria-label="Undo"
+                  title="Undo"
+                  disabled={busy || !history.length}
+                  onClick={undo}
+                >
+                  <Undo2 />
+                </button>
+              </>
+            ) : (
+              <b>Map preview</b>
+            )}
+          </div>
           <MapView
             zones={zones.filter(
               (z) =>
@@ -221,33 +349,24 @@ export default function VenueEditor({ event, send }) {
                 z.h > 0,
             )}
             selected={current?.id}
-            onSelect={select}
+            onSelect={pick}
+            onClear={() => select(null)}
             onChange={preview || busy ? undefined : (z) => update(z, z.id)}
           />
           {!preview && (
-            <small className="muted">
-              Drag stations to move them, or use the position fields. Save your
-              draft before leaving this page.
+            <small className="tool-note">
+              <MousePointer2 size={15} /> Select & move · Drag a corner to
+              resize
             </small>
           )}
-          <div className="row" aria-label="Locations">
-            {zones.map((z) => (
-              <button
-                key={z.id}
-                aria-pressed={current === z}
-                onClick={() => select(z.id)}
-              >
-                {z.name || "Unnamed location"}
-              </button>
-            ))}
-          </div>
         </section>
         {!current ? (
           <section className="panel stack">
-            <h3>Build your venue</h3>
+            <h3>{zones.length ? "Select a location" : "Build your venue"}</h3>
             <p>
-              Add a station for each volunteer team. Use landmarks to mark
-              entrances, restrooms and other points of reference.
+              {zones.length
+                ? "Choose a location on the map or in the list to see its details."
+                : "Add a station for each volunteer team. Mark entrances and restrooms with landmarks."}
             </p>
           </section>
         ) : preview ? (
@@ -260,8 +379,21 @@ export default function VenueEditor({ event, send }) {
             {current.access || "No notes provided"}
           </section>
         ) : (
-          <fieldset className="panel stack" disabled={busy} key={current.id}>
-            <h3>{station ? "Station" : "Landmark"} details</h3>
+          <fieldset
+            className="panel stack"
+            disabled={busy}
+            key={current.id}
+            onFocus={(e) => {
+              if (e.target.matches("input:not([type=file]),textarea"))
+                field.current = { local, selection, history };
+            }}
+            onBlur={() => (field.current = null)}
+          >
+            <h3>
+              {station ? <Square size={17} /> : <MapPin size={17} />}{" "}
+              {station ? "Station" : "Landmark"} details{" "}
+              <small className="selected-name">{current.name}</small>
+            </h3>
             <label>
               Name
               <input

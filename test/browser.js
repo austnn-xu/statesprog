@@ -123,6 +123,18 @@ async function exercise(browser) {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   );
+  const guide = button(mobile, "View venue map");
+  await guide.focus();
+  const position = await mobile.evaluate(() => scrollY);
+  await guide.press("Enter");
+  await mobile
+    .locator(".places")
+    .getByRole("button", { name: "Packing" })
+    .press("Enter");
+  assert.equal(await mobile.locator(".place h3").innerText(), "Packing");
+  await mobile.keyboard.press("Escape");
+  assert(await guide.evaluate((el) => document.activeElement === el));
+  assert.equal(await mobile.evaluate(() => scrollY), position);
   const ack = button(mobile, "Acknowledge assignment");
   await ack.press("Enter");
   await ack.waitFor({ state: "hidden" });
@@ -236,6 +248,19 @@ async function design(browser) {
     await page.getByLabel("Left", { exact: true }).inputValue(),
     left,
   );
+  await shape.press("Enter");
+  const name = page.getByLabel("Name", { exact: true });
+  await name.fill("Discard this edit");
+  await name.press("Escape");
+  assert.equal(await name.inputValue(), "Station 5");
+  await page.getByLabel("Access notes").fill("West ramp");
+  await button(page, "Preview map").click();
+  await button(page, "Save draft").click();
+  await see(page, "Private draft");
+  await page.reload();
+  await button(page, "Venue").click();
+  await shape.press("Enter");
+  assert.equal(await page.getByLabel("Access notes").inputValue(), "West ramp");
   await button(page, "Schedule").click();
   await page.getByLabel("Block name").fill("Evening");
   await page.getByLabel("Starts (UTC)").fill("2027-05-01T23:30");

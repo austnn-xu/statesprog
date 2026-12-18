@@ -126,7 +126,13 @@ function App() {
   const finishPendingChange = useRef(null);
   const event =
     data?.events.find((e) => e.id === eventId) || data?.events.at(-1);
+  const dirty = useRef(false);
+  const [isWriting, setIsWriting] = useState(false);
+  function canLeave() {
+    return !dirty.current || window.confirm("Leave Venue and discard unsaved changes?");
+  }
   function logout() {
+    setIsWriting(false);
     requestSequence.current++;
     writing.current = false;
     polling.current = false;
@@ -147,7 +153,10 @@ function App() {
     if (writing.current || (!body && polling.current)) return false;
     polling.current = !body;
     const seq = ++requestSequence.current;
-    if (body) writing.current = true;
+    if (body) {
+      writing.current = true;
+      setIsWriting(true);
+    }
     try {
       const res = await fetch("/api", {
         method: body ? "POST" : "GET",
@@ -204,6 +213,7 @@ function App() {
       return false;
     } finally {
       if (seq === requestSequence.current) {
+        if (body) setIsWriting(false);
         writing.current = false;
         polling.current = false;
       }
@@ -260,8 +270,14 @@ function App() {
             <div className="wrap row spread">
               <Brand />
               <div className="row">
-                <small>{offline ? "Stale" : "Synced " + lastSync}</small>
-                <button onClick={logout}>
+                <small>
+                  {pending
+                    ? "Awaiting retry"
+                    : offline
+                      ? "Stale"
+                      : "Synced " + lastSync}
+                </small>
+                <button onClick={() => canLeave() && logout()}>
                   <LogOut /> Sign out
                 </button>
               </div>
@@ -269,7 +285,7 @@ function App() {
           </header>
           <main className="wrap stack">
             {admin && (
-              <div className="row spread">
+              <div className="event-bar row spread">
                 <div className="row">
                   {!!event && (
                     <select
@@ -277,6 +293,7 @@ function App() {
                       className="event"
                       value={event.id}
                       onChange={(ev) => {
+                        if (!canLeave()) return;
                         selectEvent(ev.target.value);
                         go("Operations");
                         setPreview("");
@@ -291,6 +308,7 @@ function App() {
                   )}
                   <button
                     onClick={() => {
+                      if (!canLeave()) return;
                       go("New");
                       setPreview("");
                     }}
@@ -318,7 +336,7 @@ function App() {
               </div>
             )}
             {!admin && (
-              <h1 className="narrow">
+              <h1 className="narrow event-heading">
                 {event.name} · {event.venue}
               </h1>
             )}
@@ -329,6 +347,7 @@ function App() {
                     key={name}
                     aria-pressed={page === name && !preview}
                     onClick={() => {
+                      if (name !== page && !canLeave()) return;
                       go(name);
                       setPreview("");
                     }}
@@ -348,6 +367,7 @@ function App() {
                     </button>
                   )}
                   <Volunteer
+                    saving={isWriting || !!pending}
                     actor={preview || data.actor}
                     event={event}
                     send={preview ? null : send}
@@ -386,7 +406,7 @@ function App() {
               ) : page === "Schedule" ? (
                 <Schedule event={event} send={send} preview={setPreview} />
               ) : page === "Venue" ? (
-                <VenueEditor event={event} send={send} />
+                <VenueEditor dirty={dirty} event={event} send={send} />
               ) : (
                 <Reports event={event} />
               )}
