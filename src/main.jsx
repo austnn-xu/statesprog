@@ -19,6 +19,7 @@ import Operations from "./components/Operations.jsx";
 import Volunteer from "./components/Volunteer.jsx";
 import Schedule from "./components/Schedule.jsx";
 import Reports from "./components/Reports.jsx";
+import Home from "./components/Home.jsx";
 function Brand() {
   return (
     <div className="brand">
@@ -29,21 +30,7 @@ function Brand() {
 function Login({ login }) {
   const [isVolunteer, setIsVolunteer] = useState(false);
   return (
-    <main className="login">
-      <section className="art">
-        <Brand />
-        <div>
-          <h1>
-            Plan shifts around
-            <br />
-            your venue.
-          </h1>
-          <p>
-            Create a venue map, assign shifts and respond to volunteer requests.
-          </p>
-        </div>
-        <img src="/plan.svg" alt="" />
-      </section>
+    <Home brand={<Brand />}>
       <section className="entry">
         <form
           className="stack"
@@ -100,7 +87,7 @@ function Login({ login }) {
           </small>
         </form>
       </section>
-    </main>
+    </Home>
   );
 }
 const tabs = {
