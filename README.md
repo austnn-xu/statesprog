@@ -16,6 +16,10 @@ Open [http://127.0.0.1:3000](http://127.0.0.1:3000) and sign in as **Organizer**
 
 Create an event, save and publish a map in **Venue**, then add a UTC time block, opportunities, and assignments in **Schedule**. To try the volunteer view in a separate private window, use the ID and key under **Schedule → Access details**. Use **Operations** to review coverage and requests, and **Reports** to review assignments and issue outcomes.
 
+## Hosted deployment
+
+See [hosting instructions](docs/HOSTING.md) for Vercel and Supabase.
+
 ## Test
 
 ```sh

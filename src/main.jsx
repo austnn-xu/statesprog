@@ -96,7 +96,7 @@ function Login({ login }) {
             <KeyRound size={15} />{" "}
             {isVolunteer
               ? "Ask your organizer for your ID and private key."
-              : "Your organizer key appears in the terminal when the local server starts."}
+              : "Enter the private organizer key provided by your administrator."}
           </small>
         </form>
       </section>
@@ -120,6 +120,7 @@ function App() {
   const [pending, setPending] = useState();
   const [lastSync, setLastSync] = useState("");
   const requestSequence = useRef(0);
+  const stateTag = useRef("");
   const writing = useRef(false);
   const polling = useRef(false);
   const finishPendingChange = useRef(null);
@@ -138,6 +139,7 @@ function App() {
     finishPendingChange.current?.(false);
     finishPendingChange.current = null;
     sessionStorage.removeItem("access");
+    stateTag.current = "";
     setToken("");
     setData(null);
     selectEvent("");
@@ -146,6 +148,28 @@ function App() {
     setPending(null);
     setOffline(false);
     setError("");
+  }
+  async function uploadMap(key, body) {
+    const bytes = new TextEncoder().encode(body);
+    const size = 1024 * 1024;
+    const total = Math.ceil(bytes.length / size);
+    const { requestId } = JSON.parse(body);
+    for (let part = 0; part < total; part++) {
+      const query = new URLSearchParams({ upload: requestId, part, total });
+      const response = await fetch("/api?" + query, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + key },
+        body: bytes.slice(part * size, (part + 1) * size),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!response.ok) return response;
+    }
+    return fetch("/api", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "uploaded", requestId, total }),
+      signal: AbortSignal.timeout(10000),
+    });
   }
   async function load(key, body) {
     // Skip overlapping polls. A write can supersede an older poll.
@@ -157,15 +181,26 @@ function App() {
       setIsWriting(true);
     }
     try {
-      const res = await fetch("/api", {
+      // Vercel limits buffered requests. Send large map drafts as retryable parts.
+      const oversizedMap =
+        import.meta.env.VITE_HOSTED === "true" &&
+        body && body.length > 3 * 1024 * 1024;
+      const res = oversizedMap ? await uploadMap(key, body) : await fetch("/api", {
         method: body ? "POST" : "GET",
         body,
         headers: {
           Authorization: "Bearer " + key,
           "Content-Type": "application/json",
+          ...(!body && stateTag.current ? { "If-None-Match": stateTag.current } : {}),
         },
         signal: AbortSignal.timeout(10000),
       });
+      // A matching version avoids downloading every reference photo on each poll.
+      if (res.status === 304 && seq === requestSequence.current) {
+        setLastSync(new Date().toLocaleTimeString());
+        setOffline(false);
+        return true;
+      }
       const result = await res.json();
       if (seq !== requestSequence.current) return false;
       if (!res.ok) {
@@ -179,6 +214,7 @@ function App() {
         }
         return false;
       }
+      stateTag.current = res.headers.get("ETag") || "";
       sessionStorage.access = key;
       setToken(key);
       setData(result);

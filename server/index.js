@@ -1,21 +1,11 @@
 import { createServer as httpServer } from "node:http";
 import { DatabaseSync, backup } from "node:sqlite";
-import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
+import { randomBytes, createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
-import sharp from "sharp";
+import { reject, sameSecret, parseCommand, validatePhotos } from "./validation.js";
 import { apply, createEvent, view } from "./domain.js";
-
-function reject(message, status = 400) {
-  throw Object.assign(new Error(message), { status });
-}
-
-function sameSecret(left, right) {
-  const a = Buffer.from(left);
-  const b = Buffer.from(right);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
 
 function openDatabase(path) {
   const db = new DatabaseSync(path, { timeout: 3000 });
@@ -59,45 +49,7 @@ async function readCommand(req) {
     if (size > 16 * 1024 * 1024) reject("Request exceeds 16 MiB.", 413);
     chunks.push(chunk);
   }
-  let cmd;
-  try {
-    cmd = JSON.parse(Buffer.concat(chunks).toString());
-  } catch {
-    reject("Invalid JSON.");
-  }
-  if (
-    typeof cmd?.requestId !== "string" ||
-    !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(cmd.requestId)
-  )
-    reject("Expected a unique request ID.");
-  return cmd;
-}
-
-// Decode photos before taking SQLite's write lock so image work does not block other writes.
-async function validatePhotos(cmd) {
-  if (cmd.type !== "draft" || !Array.isArray(cmd.zones)) return;
-  if (cmd.zones.length > 24) reject("Use up to 24 locations.");
-  for (const zone of cmd.zones) {
-    if (!zone?.photo) continue;
-    const prefix = "data:image/jpeg;base64,";
-    if (typeof zone.photo !== "string" || !zone.photo.startsWith(prefix))
-      reject("Expected a JPEG photo.");
-    const bytes = Buffer.from(zone.photo.slice(prefix.length), "base64");
-    if (
-      bytes.length > 500000 ||
-      bytes.length < 3 ||
-      bytes.readUIntBE(0, 3) !== 0xffd8ff
-    )
-      reject("Use a JPEG up to 500 KB.");
-    try {
-      await sharp(bytes, { limitInputPixels: 16000000, failOn: "warning" })
-        .resize(1, 1)
-        .raw()
-        .toBuffer();
-    } catch {
-      reject("Use a readable JPEG of at most 16 megapixels.");
-    }
-  }
+  return parseCommand(Buffer.concat(chunks).toString());
 }
 
 function commit(db, { actor, eventId }, cmd) {
