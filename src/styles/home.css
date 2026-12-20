@@ -101,7 +101,7 @@
 .home-scene-visual { position: absolute; inset: 0; overflow: hidden; }
 .home-scene-caption { position: absolute; bottom: 16px; left: 22px; z-index: 4; background: #f7faf4dd; padding: 5px 9px; border: 1px solid #d8e4d9; border-radius: 5px; font-size: 11px; font-weight: 550; display: flex; align-items: center; gap: 7px; }
 .home-live-dot { display: inline-block; width: 7px; height: 7px; background: #2c8d65; border-radius: 50%; }
-.home-crowd-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.home-scenery-canvas, .home-crowd-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .home-hub { position: absolute; left: 50%; top: 5px; transform: translateX(-50%); display: flex; align-items: center; flex-direction: column; z-index: 3; }
 .home-hub-mark { display: grid; place-items: center; width: 57px; height: 57px; border-radius: 15px; background: #176052; color: #f2fff6; box-shadow: 0 0 0 5px #fafbf8cf, 0 0 0 6px #b7ccbb, 0 10px 20px #153e3926; }
 .home-update { margin: 15px 0 0; background: #e7f1e4; border: 1px solid #bed1be; border-radius: 20px; padding: 5px 11px; display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 650; white-space: nowrap; color: #245e49; animation: home-appear .46s both; }
@@ -171,4 +171,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .home *, .home *::before, .home *::after { animation: none !important; transition: none !important; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.home) { scroll-behavior: smooth; }
 }

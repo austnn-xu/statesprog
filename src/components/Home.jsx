@@ -4,9 +4,9 @@ import CrowdScene from "./CrowdScene.jsx";
 import "../styles/home.css";
 
 const features = [
-  { Icon: MapPinned, title: "Map your event", text: "Mark stations, landmarks and directions on a shared venue map." },
-  { Icon: CalendarDays, title: "Organize your team", text: "Schedule shifts and see where volunteers are assigned or needed." },
-  { Icon: MessageCircle, title: "Stay connected", text: "Volunteers see assignment updates and send help requests from their phones." },
+  { Icon: MapPinned, title: "Map your event", text: "Mark stations and landmarks. Add directions for volunteers." },
+  { Icon: CalendarDays, title: "Schedule shifts", text: "Assign volunteers and spot stations that need help." },
+  { Icon: MessageCircle, title: "Respond to requests", text: "Update assignments and respond to help requests from volunteers." },
 ];
 
 export default function Home({ brand, demo = false, starting = false, startDemo, demoHref, error, children }) {
@@ -29,14 +29,14 @@ export default function Home({ brand, demo = false, starting = false, startDemo,
         <section className="home-hero" aria-labelledby="home-title">
           <div className="home-intro">
             <h1 id="home-title">Everyone in the<br className="home-title-break" /> <span>right place.</span></h1>
-            <p>Plan your venue, organize volunteer shifts, and keep your whole team on the same page, even when plans change.</p>
+            <p>Map your event, assign volunteer shifts, and keep your team informed when plans change.</p>
             <div className="home-actions">
               {demoHref ? (
                 <a className="home-cta" href={demoHref}>Start demo <ArrowRight size={19} /></a>
               ) : demo ? (
                 <button className="home-cta" type="button" disabled={starting} onClick={startDemo}>{starting ? "Opening demo…" : "Start demo"} <ArrowRight size={19} /></button>
               ) : (
-                <a className="home-cta" href="#sign-in">Get organized <ArrowRight size={19} /></a>
+                <a className="home-cta" href="#sign-in">Sign in <ArrowRight size={19} /></a>
               )}
               <a className="home-secondary" href="#how-it-works">See how it works <ArrowDown size={17} /></a>
             </div>
@@ -46,7 +46,7 @@ export default function Home({ brand, demo = false, starting = false, startDemo,
           <CrowdScene />
         </section>
         <section className="home-workflow" id="how-it-works" aria-labelledby="home-workflow-title">
-          <h2 id="home-workflow-title">From the first shift to the last.</h2>
+          <h2 id="home-workflow-title">How StationWise works</h2>
           <div className="home-features">
             {features.map(({ Icon, title, text }) => (
               <article key={title}>
@@ -56,7 +56,7 @@ export default function Home({ brand, demo = false, starting = false, startDemo,
               </article>
             ))}
           </div>
-          {(demo || demoHref) && <p className="home-demo-detail">Try organizing the fictional Harborlight Beach Cleanup, then open the volunteer view to see what your team sees.</p>}
+          {(demo || demoHref) && <p className="home-demo-detail">Organize the Harborlight Beach Cleanup, then switch to the volunteer view.</p>}
         </section>
         {children && <section className="home-access" id="sign-in">{children}</section>}
       </main>

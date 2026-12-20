@@ -68,6 +68,97 @@ function headPosition(person, elapsed) {
   return { x: person.x, y: person.y + person.height * 0.22 + bob, bob };
 }
 
+function drawScenery(ctx, width, height) {
+  const scale = width < 700 ? 0.66 : 1;
+  const ground = height * 0.56;
+  ctx.clearRect(0, 0, width, height);
+  ctx.save();
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.fillStyle = "#dce8d8";
+  ctx.beginPath();
+  ctx.moveTo(0, ground - 10);
+  ctx.bezierCurveTo(width * 0.25, ground - 52, width * 0.32, ground + 15, width * 0.56, ground - 18);
+  ctx.bezierCurveTo(width * 0.79, ground - 57, width * 0.9, ground - 8, width, ground - 23);
+  ctx.lineTo(width, height);
+  ctx.lineTo(0, height);
+  ctx.closePath();
+  ctx.fill();
+
+  function tree(x, size) {
+    ctx.save();
+    ctx.translate(x, ground + 8);
+    ctx.scale(size * scale, size * scale);
+    ctx.strokeStyle = "#a2b8a2";
+    ctx.lineWidth = 2.2;
+    ctx.fillStyle = "#d8e7d4";
+    ctx.beginPath();
+    ctx.moveTo(-16, -42);
+    ctx.bezierCurveTo(-68, -49, -72, -103, -39, -115);
+    ctx.bezierCurveTo(-44, -161, 16, -185, 39, -142);
+    ctx.bezierCurveTo(82, -138, 84, -77, 51, -64);
+    ctx.bezierCurveTo(45, -35, 14, -31, -16, -42);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(3, 0);
+    ctx.quadraticCurveTo(0, -54, 7, -119);
+    ctx.moveTo(4, -73);
+    ctx.lineTo(-26, -99);
+    ctx.moveTo(7, -94);
+    ctx.lineTo(31, -119);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function tent(x, size, accent) {
+    ctx.save();
+    ctx.translate(x, ground + 1);
+    ctx.scale(size * scale, size * scale);
+    ctx.strokeStyle = "#9cb5a1";
+    ctx.lineWidth = 1.8;
+    ctx.fillStyle = "#e8efe1";
+    ctx.beginPath();
+    ctx.moveTo(-96, -86);
+    ctx.lineTo(-96, 4);
+    ctx.lineTo(96, 4);
+    ctx.lineTo(96, -86);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#cae0cb";
+    ctx.beginPath();
+    ctx.moveTo(-113, -86);
+    ctx.quadraticCurveTo(-47, -108, 0, -150);
+    ctx.quadraticCurveTo(48, -109, 113, -86);
+    ctx.lineTo(100, -78);
+    ctx.lineTo(-100, -78);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.moveTo(0, -150);
+    ctx.quadraticCurveTo(-12, -110, -37, -83);
+    ctx.lineTo(38, -83);
+    ctx.quadraticCurveTo(11, -111, 0, -150);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-24, 4);
+    ctx.lineTo(-24, -69);
+    ctx.lineTo(28, -69);
+    ctx.lineTo(28, 4);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  tree(width * 0.055, 1.22);
+  tree(width * 0.94, 1.16);
+  tent(width * 0.25, 1.05, "#e8efe1");
+  tent(width * 0.77, 0.83, "#f0e9d4");
+  ctx.restore();
+}
+
 function drawPerson(ctx, person, elapsed) {
   const { x, bob } = headPosition(person, elapsed);
   ctx.save();
@@ -185,6 +276,7 @@ function selectPerson(people, active, width, elapsed) {
 export default function CrowdScene() {
   const sceneRef = useRef(null);
   const canvasRef = useRef(null);
+  const sceneryRef = useRef(null);
   const updateRef = useRef(null);
   const bubblesRef = useRef([]);
   const pausedRef = useRef(false);
@@ -250,6 +342,14 @@ export default function CrowdScene() {
       width = Math.round(bounds.width);
       height = Math.round(bounds.height);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const scenery = sceneryRef.current;
+      scenery.width = Math.round(width * dpr);
+      scenery.height = Math.round(height * dpr);
+      const sceneryContext = scenery.getContext("2d");
+      if (sceneryContext) {
+        sceneryContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawScenery(sceneryContext, width, height);
+      }
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -314,9 +414,10 @@ export default function CrowdScene() {
   return (
     <figure className="home-scene" ref={sceneRef} data-paused={paused || reducedMotion}>
       <figcaption className="home-scene-caption">
-        <span className="home-live-dot" /> An example event-day conversation
+        <span className="home-live-dot" /> Example conversation
       </figcaption>
       <div className="home-scene-visual">
+        <canvas ref={sceneryRef} className="home-scenery-canvas" aria-hidden="true" />
         <canvas ref={canvasRef} className="home-crowd-canvas" aria-hidden="true" />
         <div className="home-hub">
           <span className="home-hub-mark"><Layers size={30} strokeWidth={2.3} /></span>
