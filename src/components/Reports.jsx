@@ -104,9 +104,9 @@ export default function Reports({ event }) {
           reported arrivals
         </strong>
         <p className="muted">
-          Scheduled time counts full blocks except canceled and unavailable
-          assignments. Arrival is self-reported for the assignment. Neither
-          measure verifies service hours. A dash means no record.
+          Scheduled minutes exclude canceled and unavailable assignments. Volunteers
+          report their own arrivals. Verified service hours are unavailable. A dash
+          indicates a missing record.
         </p>
         {!shifts.length ? (
           <p>No matching assignments.</p>

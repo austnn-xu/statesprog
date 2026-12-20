@@ -22,7 +22,7 @@ import Reports from "./components/Reports.jsx";
 function Brand() {
   return (
     <div className="brand">
-      <Layers size={29} /> Stationwise
+      <Layers size={29} /> StationWise
     </div>
   );
 }
@@ -34,13 +34,12 @@ function Login({ login }) {
         <Brand />
         <div>
           <h1>
-            Every volunteer
+            Plan shifts around
             <br />
-            in the right place.
+            your venue.
           </h1>
           <p>
-            Map your venue, coordinate shifts and respond to your team as the
-            event unfolds.
+            Create a venue map, assign shifts and respond to volunteer requests.
           </p>
         </div>
         <img src="/plan.svg" alt="" />
@@ -270,7 +269,10 @@ function App() {
             <div className="wrap row spread">
               <Brand />
               <div className="row">
-                <small>
+                <small
+                  className="sync-status"
+                  data-offline={offline || !!pending}
+                >
                   {pending
                     ? "Awaiting retry"
                     : offline
@@ -336,9 +338,9 @@ function App() {
               </div>
             )}
             {!admin && (
-              <h1 className="narrow event-heading">
+              <p className="narrow event-heading">
                 {event.name} · {event.venue}
-              </h1>
+              </p>
             )}
             {event && admin && (
               <nav>

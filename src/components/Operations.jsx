@@ -44,6 +44,15 @@ export default function Operations({ event: e, send, go }) {
     (n, j) => n + Math.max(0, j.required - coverage(e, j).confirmed),
     0,
   );
+  // These metrics share the selected time block with the map and station table.
+  const awaiting = e.assignments.filter(
+    (a) =>
+      jobs.some((j) => a.jobId === j.id) &&
+      !a.ackAt &&
+      (active(a) || a.status === "blocked"),
+  ).length;
+  const confirmed = jobs.reduce((n, j) => n + coverage(e, j).confirmed, 0);
+  const required = jobs.reduce((n, j) => n + j.required, 0);
   return (
     <div className="stack">
       <div className="row spread">
@@ -81,10 +90,30 @@ export default function Operations({ event: e, send, go }) {
         <>
           {!jobs.length && (
             <div className="panel row spread">
-              No opportunities scheduled for this block.
+              No shifts scheduled for this block.
               <button onClick={() => go("Schedule")}>Plan shifts</button>
             </div>
           )}
+          <div className="coverage-summary">
+            <div className="metric">
+              <span>Confirmed volunteers</span>
+              <strong>
+                {confirmed}<small> / {required} needed</small>
+              </strong>
+            </div>
+            <div className="metric" data-attention={missing > 0}>
+              <span>Confirmations needed</span>
+              <strong>{missing}</strong>
+            </div>
+            <div className="metric">
+              <span>Awaiting acknowledgment</span>
+              <strong>{awaiting}</strong>
+            </div>
+            <div className="metric" data-attention={issues.length > 0}>
+              <span>Open help requests (all blocks)</span>
+              <strong>{issues.length}</strong>
+            </div>
+          </div>
           <div className="ops">
             <section className="panel stack">
               <div className="row spread">
@@ -97,17 +126,19 @@ export default function Operations({ event: e, send, go }) {
                 onSelect={choose}
                 stats={stats}
               />
-              <div className="row">
-                <b>{missing} confirmations short</b> ·{" "}
-                {
-                  e.assignments.filter(
-                    (a) =>
-                      jobs.some((j) => a.jobId === j.id) &&
-                      !a.ackAt &&
-                      (active(a) || a.status === "blocked"),
-                  ).length
-                }{" "}
-                awaiting acknowledgment
+              <div className="map-legend" aria-label="Map legend">
+                <span>
+                  <i className="legend-selected" /> Selected
+                </span>
+                <span>
+                  <i className="legend-staffed" /> Station
+                </span>
+                <span>
+                  <i className="legend-short" /> Needs confirmations
+                </span>
+                <span>
+                  <i className="legend-landmark" /> Landmark
+                </span>
               </div>
               <div className="table-wrap">
                 <table>
@@ -166,8 +197,11 @@ export default function Operations({ event: e, send, go }) {
               </small>
             </section>
             <div className="stack">
-              <section className="panel stack">
-                <h2>{zone.name}</h2>
+              <section className="panel stack station-detail">
+                <div className="station-heading">
+                  <small>Selected location</small>
+                  <h2>{zone.name}</h2>
+                </div>
                 <p>{zone.directions}</p>
                 {job && (
                   <>
@@ -197,7 +231,7 @@ export default function Operations({ event: e, send, go }) {
                             setMove(a ? { ...a, version: e.version } : null);
                           }}
                         >
-                          <option value="">Choose eligible volunteer</option>
+                          <option value="">Select a volunteer</option>
                           {eligible.map((a) => (
                             <option key={a.id} value={a.id}>
                               {person(a.personId)} ·{" "}
@@ -212,7 +246,7 @@ export default function Operations({ event: e, send, go }) {
                     {move &&
                       (move.version !== e.version ? (
                         <p role="alert">
-                          Plan changed.{" "}
+                          The plan has changed.{" "}
                           <button onClick={() => setMove(null)}>
                             Reset preview
                           </button>
@@ -238,7 +272,7 @@ export default function Operations({ event: e, send, go }) {
                             );
                           })}
                           <small>
-                            New destination requires acknowledgment.
+                            The volunteer must acknowledge the new assignment.
                           </small>
                           <button
                             className="primary"
@@ -274,12 +308,12 @@ export default function Operations({ event: e, send, go }) {
           <input
             type="search"
             aria-label="Search all requests"
-            placeholder="Search all time blocks"
+            placeholder="Search requests"
             value={query}
             onChange={(ev) => search(ev.target.value)}
           />
         </div>
-        {!e.issues.length && <p>No reports yet.</p>}
+        {!e.issues.length && <p>No help requests yet.</p>}
         {e.issues
           .toReversed()
           .filter((i) =>

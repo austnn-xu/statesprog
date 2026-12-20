@@ -101,13 +101,13 @@ export default function MapView({
             const font = s
               ? 18
               : Math.min(
-                  pin ? 26 : Math.min(36, z.h / 2),
+                  pin ? 24 : Math.min(36, z.h / 2),
                   Math.max(21, 13000 / (width * zoom)),
                 );
             // Keep labels within the station or the gap between adjacent pins.
             const labelWidth = pin
               ? Math.min(
-                  240,
+                  260,
                   ...zones
                     .filter(
                       (other) =>
@@ -178,14 +178,14 @@ export default function MapView({
                 <text
                   x={
                     pin
-                      ? Math.min(1000 - z.x - half, Math.max(half - z.x, 20))
+                      ? Math.min(1000 - z.x - half, Math.max(half - z.x, z.w / 2))
                       : z.w / 2
                   }
                   y={
                     pin
-                      ? z.y > 530
+                      ? z.y + z.h + font + 6 > 600
                         ? -10
-                        : 63
+                        : z.h + font + 6
                       : z.h / 2 + (s ? -4 : font * 0.34)
                   }
                   fontSize={font}

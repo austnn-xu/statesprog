@@ -203,7 +203,7 @@ function Destination({ event: e, a, send, saving }) {
               }}
             >
               <small>
-                For operational help at {z.name} only. No emergency dispatch.
+                Request help at {z.name}. For emergencies, contact emergency services.
                 Avoid personal or medical details.
               </small>
               <label>
@@ -253,7 +253,10 @@ export default function Volunteer({ event: e, actor, send, saving }) {
     .sort((a, b) => index(a) - index(b));
   return (
     <div className="narrow stack">
-      <h2>{e.people.find((p) => p.id === actor).name} · My shifts</h2>
+      <div className="volunteer-title">
+        <h1>My shifts</h1>
+        <p className="muted">{e.people.find((p) => p.id === actor).name}</p>
+      </div>
       {!list.length && <p>No shifts yet. Check with your organizer.</p>}
       {/* A new revision resets the map selection to the assigned station. */}
       {list.map((a) => (

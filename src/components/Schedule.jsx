@@ -42,8 +42,8 @@ export default function Schedule({ event, send, preview }) {
         <section className="panel stack">
           <h2>Time blocks</h2>
           <p className="muted">
-            Use UTC for all times. Blocks may touch but cannot overlap. For
-            overnight shifts, choose the next day as the end date.
+            Enter times in UTC. Blocks cannot overlap. For overnight shifts,
+            use the next date as the end.
           </p>
           {blocks.map((b) => (
             <div key={b.id}>{when(b)}</div>
@@ -146,8 +146,8 @@ export default function Schedule({ event, send, preview }) {
           </form>
           {people.length > 0 && (
             <p className="muted">
-              Give each volunteer their ID and private key through separate
-              channels. Anyone with both can act as that volunteer.
+              Share each volunteer’s ID and private key separately. Anyone with
+              both can access their account.
             </p>
           )}
           {people.map((p) => (
@@ -220,7 +220,7 @@ export default function Schedule({ event, send, preview }) {
                   <button className="primary">Assign</button>
                 </>
               ) : (
-                <p>Enroll a volunteer without an assignment in this block.</p>
+                <p>Choose a volunteer who is free during this block.</p>
               )}
             </form>
           )}

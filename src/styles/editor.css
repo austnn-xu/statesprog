@@ -36,16 +36,16 @@
   padding-inline: 6px;
 }
 .editor-grid button[aria-pressed="true"] {
-  background: #def6ed;
-  color: #064c47;
-  border-color: #147266;
+  background: var(--mint);
+  color: var(--action);
+  border-color: var(--action);
 }
 .editor-grid .editor-delete {
   color: #992c1a;
 }
 
 .venue-editor .panel {
-  border-radius: 14px;
+  border-radius: 10px;
   padding: 18px;
   gap: 13px;
 }
@@ -173,9 +173,13 @@
     max-width: 240px;
   }
 }
+.selected-name {
+  display: none;
+}
 @media (max-width: 740px) {
   .editor-grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
   .locations h3 {
     display: none;
@@ -201,8 +205,6 @@
   .venue-editor textarea {
     font-size: 16px;
   }
-}
-@media (max-width: 740px) {
   .tool-note {
     display: none;
   }
@@ -215,18 +217,10 @@
   .editor-title h2 {
     font-size: 21px;
   }
-  .editor-grid {
-    gap: 10px;
-  }
   .editor-grid fieldset.panel {
     padding: 12px;
     gap: 10px;
   }
-}
-.selected-name {
-  display: none;
-}
-@media (max-width: 740px) {
   .selected-name {
     display: block;
     margin-left: auto;
