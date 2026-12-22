@@ -127,7 +127,6 @@ const types = {
   ".css": "text/css",
   ".woff2": "font/woff2",
   ".svg": "image/svg+xml",
-  ".webp": "image/webp",
 };
 async function asset(req, res) {
   const path = req.url.split("?")[0];
