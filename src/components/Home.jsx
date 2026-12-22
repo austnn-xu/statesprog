@@ -28,7 +28,7 @@ export default function Home({ brand, demo = false, starting = false, startDemo,
       <main id="home-top">
         <section className="home-hero" aria-labelledby="home-title">
           <div className="home-intro">
-            <h1 id="home-title">Everyone in the<br className="home-title-break" /> <span>right place.</span></h1>
+            <h1 id="home-title">Everyone in<br /> <span>the right place.</span></h1>
             <p>Map your event, assign volunteer shifts, and keep your team informed when plans change.</p>
             <div className="home-actions">
               {demoHref ? (
