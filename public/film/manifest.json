@@ -1,0 +1,133 @@
+{
+  "chapters": [
+    {
+      "at": 0,
+      "len": 0.09
+    },
+    {
+      "at": 0.12,
+      "len": 0.1
+    },
+    {
+      "at": 0.3,
+      "len": 0.22
+    },
+    {
+      "at": 0.7,
+      "len": 0.3
+    }
+  ],
+  "markers": {
+    "from": 0.57,
+    "to": 0.645,
+    "coverAt": 2,
+    "items": [
+      {
+        "label": "The Dunes",
+        "x": 0.113,
+        "y": 0.8,
+        "have": 1,
+        "need": 2,
+        "lift": 96,
+        "align": "start"
+      },
+      {
+        "label": "Sorting",
+        "x": 0.234,
+        "y": 0.78,
+        "have": 3,
+        "need": 3,
+        "lift": 150
+      },
+      {
+        "label": "Check-in",
+        "x": 0.406,
+        "y": 0.77,
+        "have": 2,
+        "need": 2,
+        "lift": 84
+      },
+      {
+        "label": "Shoreline",
+        "x": 0.6,
+        "y": 0.86,
+        "have": 4,
+        "need": 4,
+        "lift": 150
+      }
+    ]
+  },
+  "widths": [
+    768,
+    1112,
+    1600
+  ],
+  "sections": [
+    {
+      "id": "01",
+      "count": 121,
+      "size": [
+        1600,
+        900
+      ],
+      "weight": 1,
+      "join": "soft",
+      "focus": 0.5
+    },
+    {
+      "id": "02",
+      "count": 121,
+      "size": [
+        1600,
+        900
+      ],
+      "weight": 1,
+      "join": "soft",
+      "focus": 0.5
+    },
+    {
+      "id": "03",
+      "count": 121,
+      "size": [
+        1600,
+        900
+      ],
+      "weight": 1,
+      "join": "soft",
+      "focus": 0.55
+    },
+    {
+      "id": "04",
+      "count": 121,
+      "size": [
+        1600,
+        900
+      ],
+      "weight": 1,
+      "join": "soft",
+      "focus": 0.5
+    },
+    {
+      "id": "05",
+      "count": 121,
+      "size": [
+        1600,
+        900
+      ],
+      "weight": 1,
+      "join": "continuous",
+      "focus": 0.5
+    }
+  ],
+  "loop": "/film/loop.mp4",
+  "credit": "Film generated with Google Flow (Veo 3.1) from original keyframes.",
+  "stops": [
+    0,
+    0.16,
+    0.2,
+    0.4,
+    0.6,
+    0.8,
+    0.92
+  ]
+}

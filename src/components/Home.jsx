@@ -1,6 +1,6 @@
 import React from "react";
-import { ArrowDown, ArrowRight, CalendarDays, MapPinned, MessageCircle } from "lucide-react";
-import CrowdScene from "./CrowdScene.jsx";
+import { ArrowRight, CalendarDays, MapPinned, MessageCircle } from "lucide-react";
+import FilmHero, { Statement } from "./FilmHero.jsx";
 import "../styles/home.css";
 
 const features = [
@@ -26,25 +26,19 @@ export default function Home({ brand, demo = false, starting = false, startDemo,
         </nav>
       </header>
       <main id="home-top">
-        <section className="home-hero" aria-labelledby="home-title">
-          <div className="home-intro">
-            <h1 id="home-title">Everyone in the<br className="home-title-break" /> <span>right place.</span></h1>
-            <p>Map your event, assign volunteer shifts, and keep your team informed when plans change.</p>
-            <div className="home-actions">
-              {demoHref ? (
-                <a className="home-cta" href={demoHref}>Start demo <ArrowRight size={19} /></a>
-              ) : demo ? (
-                <button className="home-cta" type="button" disabled={starting} onClick={startDemo}>{starting ? "Opening demo…" : "Start demo"} <ArrowRight size={19} /></button>
-              ) : (
-                <a className="home-cta" href="#sign-in">Sign in <ArrowRight size={19} /></a>
-              )}
-              <a className="home-secondary" href="#how-it-works">See how it works <ArrowDown size={17} /></a>
-            </div>
-            {(demo || demoHref) && <p className="home-demo-note">Free interactive demo · No account required</p>}
+        <FilmHero action={
+          <>
+            {demoHref ? (
+              <a className="home-cta" href={demoHref}>Start demo <ArrowRight size={19} /></a>
+            ) : demo ? (
+              <button className="home-cta" type="button" disabled={starting} onClick={startDemo}>{starting ? "Opening demo…" : "Start demo"} <ArrowRight size={19} /></button>
+            ) : (
+              <a className="home-cta" href="#sign-in">Sign in <ArrowRight size={19} /></a>
+            )}
             {error && <p className="home-error" role="alert">{error}</p>}
-          </div>
-          <CrowdScene />
-        </section>
+          </>
+        } />
+        <Statement text="StationWise gives every volunteer a place, a time and the way there, and keeps it true when the day changes." />
         <section className="home-workflow" id="how-it-works" aria-labelledby="home-workflow-title">
           <h2 id="home-workflow-title">How StationWise works</h2>
           <div className="home-features">

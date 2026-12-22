@@ -127,6 +127,8 @@ const types = {
   ".css": "text/css",
   ".woff2": "font/woff2",
   ".svg": "image/svg+xml",
+  ".webp": "image/webp",
+  ".json": "application/json",
 };
 async function asset(req, res) {
   const path = req.url.split("?")[0];
@@ -136,6 +138,8 @@ async function asset(req, res) {
     !(
       file === "/index.html" ||
       file === "/plan.svg" ||
+      file === "/film/manifest.json" ||
+      /^\/film\/[\w-]+\/\d+\/f_\d+\.webp$/.test(file) ||
       /^\/assets\/[\w.-]+$/.test(file)
     ) ||
     !types[extname(file)]
