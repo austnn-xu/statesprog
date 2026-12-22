@@ -23,8 +23,16 @@ function database() {
 export async function authorize(header) {
   const organizerKey = process.env.STATIONWISE_ORGANIZER_KEY;
   if (!organizerKey) throw new Error("Missing organizer key");
+  const testOrganizerKey = process.env.STATIONWISE_TEST_ORGANIZER_KEY;
   const token = /^Bearer (\S+)$/i.exec(header)?.[1];
-  if (token && sameSecret(token, organizerKey)) return { actor: "admin" };
+  // A separately configured test key grants the same Organizer permissions.
+  if (
+    token &&
+    (sameSecret(token, organizerKey) ||
+      (testOrganizerKey && sameSecret(token, testOrganizerKey)))
+  ) {
+    return { actor: "admin" };
+  }
   if (token) {
     const [id] = token.split(".");
     const { rows } = await database().query(

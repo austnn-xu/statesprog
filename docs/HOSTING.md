@@ -22,6 +22,8 @@ Import the GitHub repository. Set these production environment variables:
 
 - `DATABASE_URL` — private transaction-pooler connection URI.
 - `STATIONWISE_ORGANIZER_KEY` — random high-entropy administrator access key.
+- `STATIONWISE_TEST_ORGANIZER_KEY` — optional separate random Organizer access
+  key for testing. It grants full access to the hosted event data.
 - `VITE_HOSTED` — `true`, enabling segmented uploads for large maps on Vercel.
 
 Protect the credentials and keep them out of Git. Vercel runs `npm run build`
